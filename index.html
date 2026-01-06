@@ -4,46 +4,95 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Flappy Bird Game</title>
+
     <style>
-        html,
-        body {
-            height: 100%;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
         
         body {
-            margin: 0;
+            height: 100vh;
+            width: 100vw;
             overflow: hidden;
-            background: linear-gradient(180deg, white, skyblue);
-            text-align: center;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(180deg, #ffffff, #82cfff);
+        }
+        
+        #scorebox {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 28px;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.7);
+            padding: 10px 20px;
+            border-radius: 8px;
         }
         
         #bird {
             position: absolute;
             left: 100px;
             top: 200px;
-            font-size: 100px;
-        }
-        
-        #scorebox {
-            margin: 10px;
-            font-style: italic;
-            font-weight: bold;
+            font-size: 70px;
+            z-index: 10;
         }
         
         .pipe {
             position: absolute;
-            width: 70px;
-            background: brown;
+            width: 80px;
+            background: linear-gradient(180deg, #6d4218, #8c5a23);
+            border: 3px solid #472b0e;
+            border-radius: 4px;
+        }
+        
+        #gameover {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 25px 50px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 28px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        #restartBtn {
+            margin-top: 15px;
+            padding: 10px 25px;
+            font-size: 20px;
+            font-weight: bold;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 8px;
+        }
+        
+        #restartBtn:hover {
+            background: #218838;
+            cursor: pointer;
         }
     </style>
 </head>
 
 <body>
-    <p id="scorebox">Score:0</p>
-    <div id="bird">🕊️</div>
+
+    <div id="scorebox">Score: 0</div>
+    <div id="bird">🐥</div>
+
+    <div id="gameover">
+        <p>Game Over!</p>
+        <button id="restartBtn">Restart</button>
+    </div>
+
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
     <script src="birdscript.js"></script>
+
 </body>
 
 </html>

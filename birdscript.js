@@ -1,81 +1,126 @@
 let bird = $("#bird");
 let birdY = 200;
-let gravity = 3;
+let velocity = 0;
+let gravity = 0.4;
+let jumpPower = -7;
 let score = 0;
+let isGameOver = false;
 
+// Show Game Over Screen
+function showGameOver() {
+    $("#gameover").fadeIn(300);
+}
+
+// Restart button
+$("#restartBtn").click(function() {
+    location.reload();
+});
+
+// Create pipes
 function createPipe() {
-    let gap = 140;
-    let pipeTopHeight = Math.random() * 250 + 50;
-    let pipeBottomHeight = 600 - pipeTopHeight - gap;
+    if (isGameOver) return;
 
+    let gap = 150;
+    let topHeight = Math.random() * 250 + 50;
+    let bottomHeight = window.innerHeight - topHeight - gap;
 
-    let pipeTop = $("<div class='pipe'></div>");
-    pipeTop.css({
+    let pipeTop = $("<div class='pipe'></div>").css({
         left: "100%",
         top: 0,
-        height: pipeTopHeight
+        height: topHeight
     });
 
-
-    let pipeBottom = $("<div class='pipe'></div>");
-    pipeBottom.css({
+    let pipeBottom = $("<div class='pipe'></div>").css({
         left: "100%",
-        top: pipeTopHeight + gap,
-        height: pipeBottomHeight
+        bottom: 0,
+        height: bottomHeight
     });
 
     $("body").append(pipeTop, pipeBottom);
 
-
-    pipeTop.animate({ left: "-100px" }, 3000, function() {
+    // Move pipes
+    pipeTop.animate({ left: "-120px" }, 4000, function() {
         $(this).remove();
-        score++;
-        $("#scorebox").text("Score: " + score);
-    });
-
-    pipeBottom.animate({ left: "-100px" }, 3000, function() {
-        $(this).remove();
-    });
-
-
-    let checkCollision = setInterval(function() {
-        let birdPos = bird[0].getBoundingClientRect();
-        let topPos = pipeTop[0].getBoundingClientRect();
-        let bottomPos = pipeBottom[0].getBoundingClientRect();
-
-        if (
-
-            (birdPos.left < topPos.right &&
-                birdPos.right > topPos.left &&
-                birdPos.top < topPos.bottom) ||
-
-
-            (birdPos.left < bottomPos.right &&
-                birdPos.right > bottomPos.left &&
-                birdPos.bottom > bottomPos.top)
-        ) {
-            alert("Game Over!");
-            location.reload();
+        if (!isGameOver) {
+            score++;
+            $("#scorebox").text("Score: " + score);
         }
-    }, 30);
+    });
+
+    pipeBottom.animate({ left: "-120px" }, 4000, function() {
+        $(this).remove();
+    });
+
+    // Collision detection
+    let checkCollision = setInterval(() => {
+        if (isGameOver) {
+            clearInterval(checkCollision);
+            return;
+        }
+
+        let b = bird[0].getBoundingClientRect();
+        let t = pipeTop[0].getBoundingClientRect();
+        let bt = pipeBottom[0].getBoundingClientRect();
+
+        // Shrink bird hitbox to match visual size
+        let birdBox = {
+            left: b.left + 15,
+            right: b.right - 15,
+            top: b.top + 10,
+            bottom: b.bottom - 10
+        };
+
+        let hitTop =
+            birdBox.right > t.left &&
+            birdBox.left < t.right &&
+            birdBox.top < t.bottom;
+
+        let hitBottom =
+            birdBox.right > bt.left &&
+            birdBox.left < bt.right &&
+            birdBox.bottom > bt.top;
+
+        if (hitTop || hitBottom) {
+            isGameOver = true;
+            showGameOver();
+            clearInterval(checkCollision);
+        }
+
+        // Score counting when bird fully passes pipes
+        if (!pipeTop.scored && birdBox.left > t.right) {
+            score++;
+            $("#scorebox").text("Score: " + score);
+            pipeTop.scored = true;
+        }
+
+    }, 20);
+
 }
 
+// Gravity + movement
+setInterval(() => {
+    if (isGameOver) return;
 
-setInterval(function() {
-    birdY += gravity;
+    velocity += gravity;
+    birdY += velocity;
+
+    if (birdY < 0) birdY = 0;
+
     bird.css("top", birdY + "px");
-    if (birdY > $(window).height()) {
-        alert("Bird fell! Game Over!");
-        location.reload();
+
+    // Bird hits ground
+    if (birdY > window.innerHeight - 70) {
+        isGameOver = true;
+        showGameOver();
     }
-}, 30);
+}, 20);
 
-
-$(document).keydown(function(e) {
+// Jump
+$(document).keydown(e => {
     if (e.key === " ") {
-        birdY -= 50;
+        velocity = jumpPower;
     }
 });
 
-
-setInterval(createPipe, 2500);
+// Pipe generator
+setInterval(createPipe, 2000);
